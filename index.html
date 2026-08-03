@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juel Jophy — Aspiring Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0A0D1C;
+    --bg-nebula-a: rgba(94,63,159,0.28);
+    --bg-nebula-b: rgba(28,74,120,0.30);
+    --panel: rgba(255,255,255,0.035);
+    --panel-line: rgba(255,255,255,0.10);
+    --text: #E8EAF6;
+    --muted: #9AA3C4;
+    --gold:#F0BE6E;
+    --cyan:#6FE3D9;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 8%, var(--bg-nebula-a), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 88% 18%, var(--bg-nebula-b), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(20,20,45,0.5), transparent 60%),
+      var(--bg-deep);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  canvas#stars{
+    position:fixed; inset:0; z-index:-2; width:100%; height:100%;
+  }
+  a{ color:inherit; }
+
+  .sheet{ max-width:1040px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- corner HUD brackets ---------- */
+  .frame-top, .frame-bottom{ position:relative; height:24px; }
+  .frame-top::before, .frame-top::after,
+  .frame-bottom::before, .frame-bottom::after{
+    content:""; position:absolute; width:18px; height:18px;
+    border:1.5px solid var(--cyan); opacity:0.45;
+  }
+  .frame-top::before{ top:6px; left:20px; border-right:none; border-bottom:none; }
+  .frame-top::after{ top:6px; right:20px; border-left:none; border-bottom:none; }
+  .frame-bottom::before{ bottom:6px; left:20px; border-right:none; border-top:none; }
+  .frame-bottom::after{ bottom:6px; right:20px; border-left:none; border-top:none; }
+
+  /* ---------- nav ---------- */
+  header.topbar{
+    position:sticky; top:0; z-index:60;
+    background:rgba(10,13,28,0.72);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--panel-line);
+  }
+  .topbar-inner{
+    max-width:1040px; margin:0 auto; padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    font-family:var(--mono); font-weight:600; font-size:14px;
+    letter-spacing:0.06em; color:var(--text); text-decoration:none;
+  }
+  .brand span{ color:var(--gold); }
+  nav.links{ display:flex; gap:24px; }
+  nav.links a{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.05em;
+    text-decoration:none; color:var(--muted); text-transform:uppercase;
+    border-bottom:1px solid transparent; padding-bottom:2px;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  nav.links a:hover, nav.links a:focus-visible{ color:var(--cyan); border-color:var(--cyan); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:72px 0 40px; }
+  .sheet-label{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.14em;
+    color:var(--cyan); text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .sheet-label::after{ content:""; flex:1; height:1px; background:var(--panel-line); }
+
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center;
+  }
+  @media (max-width:760px){ .hero-grid{ grid-template-columns:1fr; gap:36px; } }
+
+  h1.name{
+    font-family:var(--mono); font-weight:700;
+    font-size:clamp(40px, 6vw, 64px); letter-spacing:-0.01em;
+    margin:0 0 6px; line-height:1.02;
+    background:linear-gradient(180deg, #FFFFFF 0%, #C9CEEB 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .role{ font-family:var(--sans); font-weight:600; font-size:19px; color:var(--gold); margin:0 0 20px; min-height:1.4em; }
+  .role .typed-cursor{
+    display:inline-block; width:2px; margin-left:2px;
+    background:var(--gold); animation:blink 0.9s steps(1) infinite;
+    vertical-align:-2px;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  @media (prefers-reduced-motion: reduce){
+    .role .typed-cursor{ animation:none; }
+  }
+  .lede{ font-size:16.5px; color:var(--muted); max-width:52ch; margin:0 0 30px; }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:12px; }
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:0.03em;
+    padding:11px 20px; text-decoration:none; display:inline-block;
+    border-radius:2px; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{ background:var(--gold); color:#1A1206; font-weight:600; }
+  .btn-ghost{ border:1.4px solid var(--panel-line); color:var(--text); }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn-primary:hover{ box-shadow:0 0 18px rgba(240,190,110,0.55); }
+  .btn-ghost:hover{ box-shadow:0 0 18px rgba(111,227,217,0.35); border-color:var(--cyan); }
+
+  /* ---------- constellation diagram ---------- */
+  .schematic svg{ width:100%; height:auto; display:block; }
+  .const-node circle{ filter:drop-shadow(0 0 5px rgba(240,190,110,0.65)); }
+  .const-line{ stroke:var(--cyan); opacity:0.55; }
+
+  /* ---------- contact strip ---------- */
+  .contact-strip{
+    display:flex; flex-wrap:wrap; gap:8px 22px; padding:16px 0 4px;
+    border-top:1px dashed var(--panel-line); margin-top:34px;
+    font-family:var(--mono); font-size:12.5px; color:var(--muted);
+  }
+  .contact-strip a{ text-decoration:none; color:var(--muted); transition:color .2s ease; }
+  .contact-strip a:hover, .contact-strip a:focus-visible{ color:var(--cyan); }
+
+  /* ---------- sections ---------- */
+  section{ padding:56px 0; }
+  section + section{ border-top:1px solid var(--panel-line); }
+
+  h2.section-title{
+    font-family:var(--mono); font-weight:600; font-size:13px;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--cyan);
+    display:flex; align-items:baseline; gap:12px; margin:0 0 30px;
+  }
+  h2.section-title .idx{ color:var(--gold); }
+  h2.section-title::after{ content:""; flex:1; height:1px; background:var(--panel-line); }
+
+  .summary-block p{ max-width:68ch; font-size:16.5px; color:var(--muted); }
+
+  .tags{ display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .tag{
+    font-family:var(--mono); font-size:12.5px; padding:8px 16px;
+    border:1px solid var(--cyan); color:var(--cyan);
+    background:rgba(111,227,217,0.08); border-radius:2px;
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    border:1px solid var(--panel-line); background:var(--panel);
+    padding:26px 28px; border-radius:6px; position:relative;
+    backdrop-filter:blur(4px);
+  }
+  .card::before{
+    content:""; position:absolute; left:0; top:18px; bottom:18px; width:3px;
+    background:var(--gold); border-radius:2px;
+  }
+  .edu-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .edu-school{ font-weight:600; font-size:17px; color:var(--text); }
+  .edu-date{ font-family:var(--mono); font-size:12.5px; color:var(--muted); }
+  .edu-degree{ color:var(--cyan); font-size:14.5px; margin:2px 0 10px; }
+  .edu-meta{
+    display:flex; gap:18px; flex-wrap:wrap; font-family:var(--mono);
+    font-size:12px; color:var(--muted); margin-bottom:12px;
+  }
+  .edu-meta b{ color:var(--text); }
+  .edu-course{ font-size:14.5px; color:var(--muted); }
+  .edu-course b{ color:var(--text); }
+
+  /* ---------- skills ---------- */
+  .skills-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  @media (max-width:640px){ .skills-grid{ grid-template-columns:1fr; } }
+  .skill-node{
+    display:flex; gap:14px; align-items:flex-start;
+    border:1px solid var(--panel-line); background:var(--panel);
+    padding:18px 20px; border-radius:6px; backdrop-filter:blur(4px);
+  }
+  .skill-dot{
+    width:9px; height:9px; margin-top:7px; flex:none;
+    background:var(--gold); border-radius:50%;
+    box-shadow:0 0 10px rgba(240,190,110,0.8);
+  }
+  .skill-label{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--cyan); margin:0 0 4px;
+  }
+  .skill-value{ font-size:14.5px; color:var(--muted); margin:0; }
+
+  /* ---------- projects ---------- */
+  .project-card{
+    border:1px dashed var(--panel-line); border-radius:6px;
+    background:var(--panel); overflow:hidden; backdrop-filter:blur(4px);
+  }
+  .project-head{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    padding:22px 26px 14px;
+  }
+  .project-title{ font-family:var(--mono); font-weight:600; font-size:18px; color:var(--text); }
+  .project-role{ font-family:var(--mono); font-size:12px; color:var(--muted); }
+  .project-tech{ padding:0 26px 16px; font-family:var(--mono); font-size:11.5px; color:var(--cyan); letter-spacing:0.02em; }
+  .project-body{ padding:0 26px 26px; }
+  .project-body ul{ margin:0; padding-left:18px; }
+  .project-body li{ margin-bottom:9px; color:var(--muted); font-size:14.5px; }
+  .project-links{ display:flex; gap:16px; padding:0 26px 22px; font-family:var(--mono); font-size:12.5px; }
+  .project-links a{ text-decoration:none; color:var(--text); border-bottom:1px solid var(--gold); }
+  .project-links a:hover{ color:var(--cyan); border-color:var(--cyan); }
+
+  .more-note{
+    margin-top:20px; font-family:var(--mono); font-size:12.5px; color:var(--muted);
+    border-left:2px solid var(--panel-line); padding-left:14px;
+  }
+
+  /* ---------- footer / transmission log ---------- */
+  footer{ padding:50px 0 70px; }
+  .titleblock{
+    border:1px solid var(--panel-line); border-radius:6px; padding:26px 30px;
+    display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center;
+    background:var(--panel); backdrop-filter:blur(4px);
+  }
+  @media (max-width:640px){ .titleblock{ grid-template-columns:1fr; } }
+  .titleblock h3{ margin:0 0 8px; font-family:var(--mono); font-size:20px; color:var(--text); }
+  .titleblock p{ margin:0; color:var(--muted); font-size:14px; max-width:44ch; }
+  .titleblock .contact-strip{ border:none; margin:14px 0 0; padding:0; }
+  .footer-meta{ font-family:var(--mono); font-size:11px; color:var(--muted); text-align:right; }
+  @media (max-width:640px){ .footer-meta{ text-align:left; } }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .btn:hover{ transform:none; }
+  }
+
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#top" class="brand">JJ<span>.</span>DEV</a>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#education">Education</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="sheet frame-top" id="top"></div>
+
+<main class="sheet">
+
+  <section class="hero">
+    <p class="sheet-label">Sector 01 — Overview</p>
+    <div class="hero-grid">
+      <div class="reveal in">
+        <h1 class="name">JUEL<br>JOPHY</h1>
+        <p class="role" id="role-line"><span id="role-text"></span><span class="typed-cursor" style="height:1em;">&nbsp;</span></p>
+        <p class="lede">I build efficient, well-structured software from the ground up — grounded in C and C++ fundamentals, sharpened by data structures and algorithmic thinking, and accelerated with Python and modern AI-assisted workflows.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="Juel_Jophy_Resume.pdf" download>Download Resume</a>
+          <a class="btn btn-ghost" href="#projects">View Projects</a>
+          <a class="btn btn-ghost" href="#contact">Get in Touch</a>
+        </div>
+        <div class="contact-strip">
+          <a href="mailto:jueljophy.e@gmail.com">jueljophy.e@gmail.com</a>
+          <a href="tel:+919605573676">+91 96055 73676</a>
+          <a href="https://www.linkedin.com/in/juel-jophy-89bb4b386" target="_blank" rel="noopener">linkedin.com/in/juel-jophy</a>
+          <a href="https://github.com/jueljophye-cmd" target="_blank" rel="noopener">github.com/jueljophye-cmd</a>
+        </div>
+      </div>
+
+      <div class="schematic reveal in" aria-hidden="true">
+        <svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+          <g class="const-line">
+            <path d="M85 46 L85 136" stroke-width="1.3" fill="none"/>
+            <path d="M85 136 L85 228" stroke-width="1.3" fill="none"/>
+            <path d="M85 46 C 180 46, 200 90, 250 70" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+            <path d="M85 136 C 180 136, 200 170, 250 160" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+            <path d="M85 228 C 180 228, 200 250, 250 250" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+          </g>
+          <g class="const-node">
+            <circle cx="85" cy="46" r="5" fill="#F0BE6E"/>
+            <circle cx="85" cy="136" r="5" fill="#F0BE6E"/>
+            <circle cx="85" cy="228" r="5" fill="#F0BE6E"/>
+            <circle cx="250" cy="70" r="2.4" fill="#6FE3D9"/>
+            <circle cx="250" cy="160" r="2.4" fill="#6FE3D9"/>
+            <circle cx="250" cy="250" r="2.4" fill="#6FE3D9"/>
+          </g>
+          <g fill="#E8EAF6" font-family="IBM Plex Mono" font-size="12" font-weight="600">
+            <text x="98" y="42">PROBLEM</text>
+            <text x="98" y="56">SOLVER</text>
+            <text x="98" y="132">LEADERSHIP</text>
+            <text x="98" y="146">QUALITY</text>
+            <text x="98" y="224">BUILDS WITH</text>
+            <text x="98" y="238">C · C++ · PY</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 class="section-title"><span class="idx">02</span> Summary</h2>
+    <div class="summary-block reveal">
+      <p>Integrated MCA student and aspiring software engineer driven by a passion for building efficient software and solving complex technical challenges. Solid engineering foundation in C and C++, specializing in core data structures, object-oriented design, and algorithmic logic. Leverages Python alongside modern AI-driven development tools to accelerate problem-solving, streamline workflows, and build smarter software solutions.</p>
+      <div class="tags">
+        <span class="tag">Problem Solver</span>
+        <span class="tag">Leadership Quality</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <h2 class="section-title"><span class="idx">03</span> Education</h2>
+    <div class="card reveal">
+      <div class="edu-top">
+        <span class="edu-school">St. Joseph's College of Engineering and Technology, Palai</span>
+        <span class="edu-date">Expected Graduation: May 2030</span>
+      </div>
+      <p class="edu-degree">Integrated Master of Computer Applications (MCA)</p>
+      <div class="edu-meta">
+        <span><b>Status:</b> 3rd Semester</span>
+        <span><b>CGPA:</b> 8.0 / 10</span>
+      </div>
+      <p class="edu-course"><b>Relevant Coursework:</b> Data Structures &amp; Algorithms, Object-Oriented Programming (C++), Operating Systems, Database Systems</p>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="section-title"><span class="idx">04</span> Technical Skills</h2>
+    <div class="skills-grid reveal">
+      <div class="skill-node">
+        <span class="skill-dot"></span>
+        <div>
+          <p class="skill-label">Languages</p>
+          <p class="skill-value">C, C++, Python</p>
+        </div>
+      </div>
+      <div class="skill-node">
+        <span class="skill-dot"></span>
+        <div>
+          <p class="skill-label">Core Concepts</p>
+          <p class="skill-value">Data Structures &amp; Algorithms (DSA), Object-Oriented Programming (OOP), Algorithmic Logic</p>
+        </div>
+      </div>
+      <div class="skill-node">
+        <span class="skill-dot"></span>
+        <div>
+          <p class="skill-label">Tools &amp; Workflows</p>
+          <p class="skill-value">Git, GitHub, AI-Assisted Development Tools</p>
+        </div>
+      </div>
+      <div class="skill-node">
+        <span class="skill-dot"></span>
+        <div>
+          <p class="skill-label">Qualities</p>
+          <p class="skill-value">Problem Solver, Leadership Quality</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="section-title"><span class="idx">05</span> Projects</h2>
+    <div class="project-card reveal">
+      <div class="project-head">
+        <span class="project-title">Personal Portfolio Website</span>
+        <span class="project-role">Solo Developer</span>
+      </div>
+      <p class="project-tech">HTML5 · CSS3 · JavaScript · Git · GitHub Pages</p>
+      <div class="project-body">
+        <ul>
+          <li>Designed and developed a responsive personal portfolio to showcase software projects, technical skills, and academic background.</li>
+          <li>Applied clean UI principles and responsive layouts to ensure seamless performance across mobile and desktop devices.</li>
+          <li>Managed version control using Git and deployed the live site using GitHub Pages.</li>
+          <li>Utilized AI-assisted development workflows to optimize code structure and streamline design implementation.</li>
+        </ul>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/jueljophye-cmd" target="_blank" rel="noopener">View Source →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="titleblock reveal">
+      <div>
+        <h3>Let's build something.</h3>
+        <p>Open to internships, collaborations, and software engineering opportunities.</p>
+        <div class="contact-strip">
+          <a href="mailto:jueljophy.e@gmail.com">jueljophy.e@gmail.com</a>
+          <a href="tel:+919605573676">+91 96055 73676</a>
+          <a href="https://www.linkedin.com/in/juel-jophy-89bb4b386" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://github.com/jueljophye-cmd" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <a class="btn btn-primary" href="Juel_Jophy_Resume.pdf" download>Download Resume</a>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<div class="sheet frame-bottom"></div>
+
+<script>
+  // ---------- scroll reveal ----------
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const revealEls = document.querySelectorAll('.reveal:not(.in)');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- starfield ----------
+  const starsCanvas = document.getElementById('stars');
+  const sctx = starsCanvas.getContext('2d');
+  let stars = [];
+
+  function sizeCanvas(canvas){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function buildStars(){
+    const count = Math.round((window.innerWidth * window.innerHeight) / 9000);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.3 + 0.3,
+      base: Math.random() * 0.5 + 0.35,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.015 + 0.006
+    }));
+  }
+
+  let t = 0;
+  function drawStars(){
+    sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const s of stars){
+      const twinkle = reduceMotion ? s.base : s.base + Math.sin(t * s.speed * 60 + s.phase) * 0.28;
+      sctx.globalAlpha = Math.max(0, Math.min(1, twinkle));
+      sctx.fillStyle = '#F5F7FF';
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+    t++;
+    if (!reduceMotion) requestAnimationFrame(drawStars);
+  }
+
+  sizeCanvas(starsCanvas);
+  buildStars();
+  drawStars();
+
+  window.addEventListener('resize', () => {
+    sizeCanvas(starsCanvas);
+    buildStars();
+    if (reduceMotion) drawStars();
+  });
+
+  // ---------- typewriter for role line ----------
+  const roleText = "Aspiring Software Engineer — Integrated MCA Student";
+  const roleEl = document.getElementById('role-text');
+  if (reduceMotion) {
+    roleEl.textContent = roleText;
+  } else {
+    let i = 0;
+    (function type(){
+      if (i <= roleText.length){
+        roleEl.textContent = roleText.slice(0, i);
+        i++;
+        setTimeout(type, 32);
+      }
+    })();
+  }
+</script>
+
+</body>
+</html>
